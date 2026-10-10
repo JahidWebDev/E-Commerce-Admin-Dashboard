@@ -33,6 +33,11 @@ subCategory: {
   ref: "subcategory",
   required: true,
 },
+discount: {
+  type: Number,
+   default: 0
+
+},
 
     color: {
       type: [String],

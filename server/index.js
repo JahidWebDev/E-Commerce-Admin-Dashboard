@@ -58,6 +58,6 @@ app.listen(port, () => {
 });
 
 app.use(
-  "/api/v1/uploads",
+  "uploads",
   express.static(path.join(__dirname, "uploads"))
 );

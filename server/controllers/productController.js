@@ -1,3 +1,5 @@
+
+const uploadImage = require("../middleware/cloudinary");
 const Product = require("../models/productSchema");
 
 async function createProductController(req, res) {
@@ -14,15 +16,31 @@ async function createProductController(req, res) {
       stores,
     } = req.body;
 
-    const image = req.file
-      ? `http://localhost:3000/api/v1/uploads/${req.file.filename}`
-      : null;
+    // Check whether a file was received
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Image file is required",
+      });
+    }
+
+    console.log("Uploaded file:", req.file);
+
+    // Upload image to Cloudinary
+    const imgUrl = await uploadImage(req.file.path);
+
+    console.log("Cloudinary URL:", imgUrl.url);
+
+    if (!imgUrl || !imgUrl.url) {
+      return res.status(500).json({
+        message: "Cloudinary image URL not received",
+      });
+    }
 
     const product = new Product({
       name,
       price,
       description,
-      image,
+      image: imgUrl.url,
       category,
       subCategory,
       color,
@@ -33,12 +51,14 @@ async function createProductController(req, res) {
 
     await product.save();
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Product created successfully",
       product,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Create product error:", error);
+
+    return res.status(500).json({
       message: "Product creation failed",
       error: error.message,
     });
